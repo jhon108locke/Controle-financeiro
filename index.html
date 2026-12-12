@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#ffffff" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <link rel="manifest" href="manifest.json" />
@@ -484,6 +485,76 @@
       font-weight: 700;
       margin-bottom: 12px;
       text-align: center;
+    }
+
+    .debt-edit-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .add-launch-inline-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .increases-section {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .increases-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .increases-title {
+      font-size: 0.84rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .increase-sum-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .increase-log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .increase-log-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 0.84rem;
     }
 
     .toolbar-actions {
@@ -1550,8 +1621,29 @@
             <input type="text" id="debtMonthlyPlanAuto" readonly value="R$ 0,00" />
           </div>
 
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            <button type="button" class="primary" style="flex:1; min-width:180px;" id="addDebtBtn">Adicionar Dívida</button>
+          <div class="debt-edit-actions">
+            <button type="button" class="secondary hidden" style="width:100%;" id="toggleDebtLaunchBtn">+ Adicionar lançamento</button>
+
+            <div id="debtInlineLaunchBox" class="add-launch-inline-box hidden">
+              <div class="grid-2">
+                <div>
+                  <label for="debtLaunchDate">Data do aumento</label>
+                  <input type="date" id="debtLaunchDate" />
+                </div>
+                <div>
+                  <label for="debtLaunchAmount">Valor do aumento (R$)</label>
+                  <input type="number" id="debtLaunchAmount" inputmode="decimal" step="0.01" placeholder="0,00" />
+                </div>
+              </div>
+              <label for="debtLaunchDesc">Observação (opcional)</label>
+              <input type="text" id="debtLaunchDesc" placeholder="Ex: Peguei mais R$ 2.000..." />
+              <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="secondary" style="flex:1;" id="confirmDebtLaunchBtn">Confirmar lançamento</button>
+                <button type="button" class="ghost-btn" id="cancelDebtLaunchBtn">Fechar lançamento</button>
+              </div>
+            </div>
+
+            <button type="button" class="primary" id="addDebtBtn">Adicionar Dívida</button>
             <button type="button" class="ghost-btn hidden" id="cancelEditDebtBtn">Cancelar edição</button>
           </div>
         </div>
@@ -1981,7 +2073,6 @@
       document.getElementById('formCenterPeek').classList.remove('hidden');
     }
 
-    // Center Peek de Formulários
     window.openFormCenterPeek = function(formKey) {
       prepareNewFormDefaults(formKey);
       showPeekBox(formKey);
@@ -1991,7 +2082,6 @@
       updatePreviews();
     };
 
-    // Center Peek de Seções de Configurações
     window.openSettingsSectionPeek = function(sectionKey) {
       syncSettingsUI();
       showPeekBox(sectionKey);
@@ -2005,7 +2095,6 @@
     document.getElementById('closeFormPeekBtn').addEventListener('click', closeFormCenterPeek);
     document.getElementById('formCenterPeek').addEventListener('click', closeFormCenterPeek);
 
-    // Garante que qualquer <input type="date"> abra com a data de hoje se estiver vazio
     document.querySelectorAll('input[type="date"]').forEach((dateEl) => {
       dateEl.addEventListener('focus', () => {
         if (!dateEl.value) dateEl.value = getTodayISO();
@@ -2015,7 +2104,6 @@
       });
     });
 
-    // Center Peek de Detalhes e Tabela Editável
     window.openDetailCenterPeek = function(kind, id) {
       activeDetailPeek = { kind, id };
       renderDetailCenterPeek();
@@ -3174,7 +3262,7 @@
       `).join('');
     }
 
-    // --- DÍVIDAS E POUPANÇAS (TABELA EDITÁVEL TIPO DATABASE) ---
+    // --- DÍVIDAS E POUPANÇAS (TABELA EDITÁVEL TIPO DATABASE + EXTRATO DE AUMENTOS) ---
     function getDefaultEndDateISO(startDateStr) {
       const base = startDateStr ? parseLocalDate(startDateStr) : new Date();
       const end = new Date(base.getFullYear(), base.getMonth() + 3, base.getDate());
@@ -3231,12 +3319,40 @@
       }];
     }
 
+    function ensureDebtIncreases(debt) {
+      const currentTotal = Math.max(0, Number(debt.total) || 0);
+      if (Array.isArray(debt.increases) && debt.increases.length) {
+        return debt.increases.map((inc, idx) => ({
+          id: inc.id || `inc_${idx}_${Math.random().toString(36).slice(2, 6)}`,
+          date: inc.date || debt.startDate || getTodayISO(),
+          amount: Math.max(0, Number(inc.amount) || 0),
+          desc: inc.desc || ''
+        }));
+      }
+      if (currentTotal > 0) {
+        return [{
+          id: `inc_init_${debt.id || Date.now().toString(36)}`,
+          date: debt.startDate || getTodayISO(),
+          amount: currentTotal,
+          desc: 'Valor inicial'
+        }];
+      }
+      return [];
+    }
+
+    function sumDebtIncreases(increases) {
+      return (increases || []).reduce((acc, inc) => acc + (Number(inc.amount) || 0), 0);
+    }
+
     function sumPaidFromRows(rows) {
       return (rows || []).reduce((acc, r) => acc + (Number(r.paidAmount) || 0), 0);
     }
 
     function getDebtMetrics(debt) {
-      const total = Math.max(0, Number(debt.total) || 0);
+      const increases = ensureDebtIncreases(debt);
+      const increasesTotal = sumDebtIncreases(increases);
+      const baseTotal = Math.max(0, Number(debt.total) || 0);
+      const total = increases.length ? Math.max(baseTotal, increasesTotal) : baseTotal;
       const rows = ensureCustomTableRows('debt', debt);
       const paid = sumPaidFromRows(rows);
       const remainingTotal = Math.max(0, total - paid);
@@ -3244,7 +3360,7 @@
         ? countMonthsBetween(debt.startDate, debt.endDate)
         : (debt.endDate ? countMonthsBetween(getTodayISO(), debt.endDate) : 1);
       const monthlyPlan = total > 0 ? total / termMonths : 0;
-      return { total, paid, remainingTotal, monthlyPlan, rows };
+      return { total, paid, remainingTotal, monthlyPlan, rows, increases, increasesTotal };
     }
 
     function getGoalMetrics(goal) {
@@ -3275,10 +3391,76 @@
     document.getElementById('debtStartDate').value = getTodayISO();
     document.getElementById('debtEndDate').value = getDefaultEndDateISO(getTodayISO());
 
+    function hideDebtLaunchBox() {
+      document.getElementById('debtInlineLaunchBox').classList.add('hidden');
+      document.getElementById('debtLaunchDate').value = getTodayISO();
+      document.getElementById('debtLaunchAmount').value = '';
+      document.getElementById('debtLaunchDesc').value = '';
+    }
+
+    document.getElementById('toggleDebtLaunchBtn').addEventListener('click', () => {
+      const box = document.getElementById('debtInlineLaunchBox');
+      const isHidden = box.classList.contains('hidden');
+      if (isHidden) {
+        document.getElementById('debtLaunchDate').value = getTodayISO();
+        document.getElementById('debtLaunchAmount').value = '';
+        document.getElementById('debtLaunchDesc').value = '';
+        box.classList.remove('hidden');
+      } else {
+        hideDebtLaunchBox();
+      }
+    });
+
+    document.getElementById('cancelDebtLaunchBtn').addEventListener('click', hideDebtLaunchBox);
+
+    document.getElementById('confirmDebtLaunchBtn').addEventListener('click', () => {
+      if (!editingDebtId) return;
+      const launchAmount = parseFloat(document.getElementById('debtLaunchAmount').value);
+      if (!launchAmount || launchAmount <= 0) return;
+      const launchDate = document.getElementById('debtLaunchDate').value || getTodayISO();
+      const launchDesc = document.getElementById('debtLaunchDesc').value.trim();
+
+      let updatedTotal = 0;
+      state.debts = state.debts.map((d) => {
+        if (d.id !== editingDebtId) return d;
+        const prevIncreases = ensureDebtIncreases(d);
+        const nextIncreases = [
+          ...prevIncreases,
+          {
+            id: `inc_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
+            date: launchDate,
+            amount: launchAmount,
+            desc: launchDesc
+          }
+        ];
+        const currentTotalInput = parseFloat(document.getElementById('debtTotal').value);
+        const baseTotal = !Number.isNaN(currentTotalInput) && currentTotalInput > 0
+          ? currentTotalInput
+          : Math.max(0, Number(d.total) || 0);
+        updatedTotal = baseTotal + launchAmount;
+        return {
+          ...d,
+          total: updatedTotal,
+          increases: nextIncreases
+        };
+      });
+
+      document.getElementById('debtTotal').value = updatedTotal;
+      syncDebtFormCalculators();
+      hideDebtLaunchBox();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderDebtsAndInstallments();
+      if (activeDetailPeek && activeDetailPeek.kind === 'debt' && activeDetailPeek.id === editingDebtId) {
+        renderDetailCenterPeek();
+      }
+    });
+
     function resetDebtForm() {
       editingDebtId = null;
       document.getElementById('addDebtBtn').textContent = 'Adicionar Dívida';
       document.getElementById('cancelEditDebtBtn').classList.add('hidden');
+      document.getElementById('toggleDebtLaunchBtn').classList.add('hidden');
+      hideDebtLaunchBox();
       document.getElementById('debtDesc').value = '';
       const today = getTodayISO();
       document.getElementById('debtStartDate').value = today;
@@ -3310,6 +3492,7 @@
           if (paid !== sumPaidFromRows(rows) && rows.length === 1 && rows[0].paidAmount === 0 && !rows[0].desc) {
             rows[0].paidAmount = paid;
           }
+          const increases = ensureDebtIncreases({ ...d, total });
           return {
             ...d,
             desc,
@@ -3318,7 +3501,8 @@
             total,
             interest,
             paid: sumPaidFromRows(rows),
-            tableRows: rows
+            tableRows: rows,
+            increases
           };
         });
       } else {
@@ -3330,6 +3514,12 @@
           monthlyTarget: defaultTarget,
           paidAmount: paid
         }];
+        const initialIncreases = [{
+          id: `inc_${Date.now().toString(36)}`,
+          date: startDate,
+          amount: total,
+          desc: 'Valor inicial'
+        }];
         state.debts.push({
           id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
           desc,
@@ -3338,7 +3528,8 @@
           total,
           interest,
           paid,
-          tableRows: initialRows
+          tableRows: initialRows,
+          increases: initialIncreases
         });
       }
 
@@ -3355,8 +3546,10 @@
       setActiveTab('dividas');
       openFormCenterPeek('dividas');
       document.getElementById('formPeekTitle').textContent = 'Editar Dívida';
-      document.getElementById('addDebtBtn').textContent = 'Salvar Alterações da Dívida';
+      document.getElementById('addDebtBtn').textContent = 'Salvar alterações da dívida';
       document.getElementById('cancelEditDebtBtn').classList.remove('hidden');
+      document.getElementById('toggleDebtLaunchBtn').classList.remove('hidden');
+      hideDebtLaunchBox();
 
       const startIso = toInputDateISO(d.startDate);
       document.getElementById('debtDesc').value = d.desc;
@@ -3757,6 +3950,29 @@
         headerTitle = 'Detalhes da Poupança';
       }
 
+      const increasesHtml = kind === 'debt' ? `
+        <div class="increases-section">
+          <div class="increases-header-row">
+            <div class="increases-title">Extrato de Aumentos</div>
+            <div class="increase-sum-field">
+              <span>Soma:</span>
+              <span>${fmtBrlHoursPair(metrics.increasesTotal)}</span>
+            </div>
+          </div>
+          <div class="increase-log-list">
+            ${metrics.increases.length ? metrics.increases.map((inc) => `
+              <div class="increase-log-item">
+                <div>
+                  <strong>${escapeHtml(fmtDateBR(inc.date))}</strong>
+                  ${inc.desc ? `<span>• ${escapeHtml(inc.desc)}</span>` : ''}
+                </div>
+                <div><strong>${fmtBRL(inc.amount)}</strong></div>
+              </div>
+            `).join('') : '<div class="empty">Nenhum aumento registrado.</div>'}
+          </div>
+        </div>
+      ` : '';
+
       document.getElementById('detailPeekHeaderTitle').textContent = headerTitle;
       body.innerHTML = `
         <div class="peek-info-box">
@@ -3766,6 +3982,8 @@
           <div><strong>Valor Pago:</strong> ${fmtBRL(metrics.paid)}</div>
           <div><strong>Valor Restante:</strong> ${fmtBrlHoursPair(metrics.remainingTotal)}</div>
         </div>
+
+        ${increasesHtml}
 
         <div class="db-table-wrap">
           <table class="db-table">
