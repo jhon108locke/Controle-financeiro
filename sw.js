@@ -1,4 +1,4 @@
-const CACHE_NAME = 'controle-horas-v6';
+const CACHE_NAME = 'controle-horas-v7';
 const ASSETS = [
   './',
   './index.html',
