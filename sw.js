@@ -1,9 +1,10 @@
-const CACHE_NAME = 'controle-horas-v4';
+const CACHE_NAME = 'controle-horas-v5';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icone-app.webp'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
