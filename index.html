@@ -1931,6 +1931,20 @@
       }
     }
 
+    function prepareNewFormDefaults(formKey) {
+      const today = getTodayISO();
+      if (formKey === 'gastos' && !editingExpenseId) {
+        expDateInput.value = today;
+      } else if (formKey === 'dividas' && !editingDebtId) {
+        document.getElementById('debtStartDate').value = today;
+        document.getElementById('debtEndDate').value = getDefaultEndDateISO(today);
+      } else if (formKey === 'poupanca' && !editingGoalId) {
+        document.getElementById('goalDeadline').value = getDefaultGoalDeadline();
+      } else if (formKey === 'comprar' && !editingWishId) {
+        document.getElementById('wishDate').value = today;
+      }
+    }
+
     function showPeekBox(key) {
       activeFormPeekKey = key;
       const boxMap = {
@@ -1956,6 +1970,7 @@
 
     // Center Peek de Formulários
     window.openFormCenterPeek = function(formKey) {
+      prepareNewFormDefaults(formKey);
       showPeekBox(formKey);
       if (formKey === 'gastos') syncInstallmentFieldLayout();
       if (formKey === 'dividas') syncDebtFormCalculators();
@@ -1976,6 +1991,16 @@
 
     document.getElementById('closeFormPeekBtn').addEventListener('click', closeFormCenterPeek);
     document.getElementById('formCenterPeek').addEventListener('click', closeFormCenterPeek);
+
+    // Garante que qualquer <input type="date"> abra com a data de hoje se estiver vazio
+    document.querySelectorAll('input[type="date"]').forEach((dateEl) => {
+      dateEl.addEventListener('focus', () => {
+        if (!dateEl.value) dateEl.value = getTodayISO();
+      });
+      dateEl.addEventListener('click', () => {
+        if (!dateEl.value) dateEl.value = getTodayISO();
+      });
+    });
 
     // Center Peek de Detalhes e Tabela Editável
     window.openDetailCenterPeek = function(kind, id) {
