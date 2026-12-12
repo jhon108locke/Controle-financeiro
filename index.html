@@ -2612,25 +2612,44 @@
 
     window.toggleFixedPaid = function(id, checked) {
       const currMonth = getCurrentMonthKey();
+      const today = getTodayISO();
       state.fixedExpenses = state.fixedExpenses.map((f) => {
         if (f.id !== id) return f;
         return {
           ...f,
           paidCurrentMonth: Boolean(checked),
           paidMonthKey: currMonth,
-          paidDate: checked ? (f.paidDate || getTodayISO()) : (f.paidDate || getTodayISO())
+          paidDate: checked ? (f.paidDate || today) : (f.paidDate || today)
         };
       });
       saveState();
     };
 
+    window.ensureFixedPaidDateDefault = function(id, inputEl) {
+      const today = getTodayISO();
+      if (!inputEl.value) {
+        inputEl.value = today;
+        const currMonth = getCurrentMonthKey();
+        state.fixedExpenses = state.fixedExpenses.map((f) => {
+          if (f.id !== id) return f;
+          return {
+            ...f,
+            paidDate: today,
+            paidMonthKey: currMonth
+          };
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      }
+    };
+
     window.changeFixedPaidDate = function(id, dateVal) {
       const currMonth = getCurrentMonthKey();
+      const finalDate = dateVal || getTodayISO();
       state.fixedExpenses = state.fixedExpenses.map((f) => {
         if (f.id !== id) return f;
         return {
           ...f,
-          paidDate: dateVal || getTodayISO(),
+          paidDate: finalDate,
           paidMonthKey: currMonth
         };
       });
@@ -2796,7 +2815,7 @@
               </label>
               <label class="paid-check-label" style="font-weight:600; color:var(--muted);">
                 <span>Data pago:</span>
-                <input type="date" class="paid-date-inline" value="${escapeHtml(paidDateVal)}" onchange="changeFixedPaidDate('${f.id}', this.value)" />
+                <input type="date" class="paid-date-inline" value="${escapeHtml(paidDateVal)}" onfocus="ensureFixedPaidDateDefault('${f.id}', this)" onclick="ensureFixedPaidDateDefault('${f.id}', this)" onchange="changeFixedPaidDate('${f.id}', this.value)" />
               </label>
             </div>
           </div>
