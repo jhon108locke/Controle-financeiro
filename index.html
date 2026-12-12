@@ -214,6 +214,41 @@
       background: var(--accent-hover);
     }
 
+    .settings-menu-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button.settings-nav-btn {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 15px 18px;
+      border-radius: 14px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    button.settings-nav-btn:hover {
+      background: rgba(168, 213, 255, 0.25);
+      border-color: #7ab8f5;
+    }
+
+    .settings-nav-arrow {
+      color: var(--muted);
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -425,21 +460,6 @@
       margin-top: 5px;
       flex-wrap: wrap;
       justify-content: flex-end;
-    }
-
-    .sub-box {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .sub-box-title {
-      font-size: 0.8rem;
-      font-weight: 800;
-      color: var(--text);
-      margin-bottom: 8px;
     }
 
     .preview-pill {
@@ -1369,110 +1389,35 @@
         <!-- CONFIGURAÇÕES -->
         <section class="tab-panel" data-tab="ajustes">
           <div class="card">
-            <div class="card-title">Salário, Jornada e Base de Cálculo</div>
-            <label for="cfgSalary">Salário Mensal (R$)</label>
-            <input type="number" id="cfgSalary" inputmode="decimal" step="0.01" />
-
-            <div class="grid-2">
-              <div>
-                <label for="cfgWeekly">Horas por semana</label>
-                <input type="number" id="cfgWeekly" inputmode="decimal" step="0.5" />
-              </div>
-              <div>
-                <label for="cfgDaily">Horas por dia</label>
-                <input type="number" id="cfgDaily" inputmode="decimal" step="0.5" />
-              </div>
+            <div class="settings-menu-stack">
+              <button type="button" class="settings-nav-btn" onclick="openSettingsSectionPeek('salario')">
+                <span>Salário, jornada e base de cálculo</span>
+                <span class="settings-nav-arrow">›</span>
+              </button>
+              <button type="button" class="settings-nav-btn" onclick="openSettingsSectionPeek('categoria')">
+                <span>Categoria</span>
+                <span class="settings-nav-arrow">›</span>
+              </button>
+              <button type="button" class="settings-nav-btn" onclick="openSettingsSectionPeek('pagamento')">
+                <span>Formas de pagamento</span>
+                <span class="settings-nav-arrow">›</span>
+              </button>
+              <button type="button" class="settings-nav-btn" onclick="openSettingsSectionPeek('tipos_comprar')">
+                <span>Tipos de "Quero Comprar"</span>
+                <span class="settings-nav-arrow">›</span>
+              </button>
+              <button type="button" class="settings-nav-btn" onclick="openSettingsSectionPeek('backup')">
+                <span>Backup</span>
+                <span class="settings-nav-arrow">›</span>
+              </button>
             </div>
-
-            <label for="cfgMode">Base de cálculo mensal</label>
-            <select id="cfgMode">
-              <option value="real">Horas efetivamente trabalhadas (sem. × 4,333 ≈ 151,67h)</option>
-              <option value="clt">Divisor CLT com DSR (sem. × 5 = 175h)</option>
-            </select>
-
-            <button type="button" class="primary" id="saveCfgBtn">Salvar Jornada e Salário</button>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Categorias e Cores</div>
-            <p class="item-sub" style="margin-bottom:10px;">Escolha uma cor fixa ou toque em <strong>Custom</strong> para digitar um código HEX.</p>
-            <div class="config-item-list" id="categoriesChips"></div>
-            <div class="grid-2">
-              <input type="text" id="newCatInput" placeholder="Nova categoria..." style="margin-bottom:0;" />
-              <div style="display:flex; gap:8px; align-items:center;">
-                <select id="newCatColorMode" style="margin-bottom:0; width:130px; flex-shrink:0;">
-                  <option value="preset">Cor fixa</option>
-                  <option value="custom">Custom HEX</option>
-                </select>
-                <button type="button" class="secondary" id="addCatBtn" style="flex:1; height:44px;">Adicionar</button>
-              </div>
-            </div>
-            <div id="newCatPresets" class="swatch-row" style="margin-top:8px;"></div>
-            <div id="newCatCustomBox" class="custom-hex-box hidden">
-              <span class="hex-dot" id="newCatHexDot" style="background:#2563EB;"></span>
-              <input type="text" id="newCatCustomHex" class="hex-input" maxlength="7" value="#2563EB" placeholder="#2563EB" />
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Formas de Pagamento e Cores</div>
-            <p class="item-sub" style="margin-bottom:10px;">Escolha uma cor fixa ou toque em <strong>Custom</strong> para digitar um código HEX.</p>
-            <div class="config-item-list" id="paymentsChips"></div>
-            <div class="grid-2">
-              <input type="text" id="newPayInput" placeholder="Nova forma (ex: Débito)..." style="margin-bottom:0;" />
-              <div style="display:flex; gap:8px; align-items:center;">
-                <select id="newPayColorMode" style="margin-bottom:0; width:130px; flex-shrink:0;">
-                  <option value="preset">Cor fixa</option>
-                  <option value="custom">Custom HEX</option>
-                </select>
-                <button type="button" class="secondary" id="addPayBtn" style="flex:1; height:44px;">Adicionar</button>
-              </div>
-            </div>
-            <div id="newPayPresets" class="swatch-row" style="margin-top:8px;"></div>
-            <div id="newPayCustomBox" class="custom-hex-box hidden">
-              <span class="hex-dot" id="newPayHexDot" style="background:#0284C7;"></span>
-              <input type="text" id="newPayCustomHex" class="hex-input" maxlength="7" value="#0284C7" placeholder="#0284C7" />
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Tipos de "Quero Comprar" e Cores</div>
-            <p class="item-sub" style="margin-bottom:10px;">Adicione, edite, remova ou escolha cores fixas / <strong>Custom HEX</strong> para os tipos.</p>
-            <div class="config-item-list" id="wishTypesChips"></div>
-            <div class="grid-2">
-              <input type="text" id="newWishTypeInput" placeholder="Novo tipo..." style="margin-bottom:0;" />
-              <div style="display:flex; gap:8px; align-items:center;">
-                <select id="newWishTypeColorMode" style="margin-bottom:0; width:130px; flex-shrink:0;">
-                  <option value="preset">Cor fixa</option>
-                  <option value="custom">Custom HEX</option>
-                </select>
-                <button type="button" class="secondary" id="addWishTypeBtn" style="flex:1; height:44px;">Adicionar</button>
-              </div>
-            </div>
-            <div id="newWishTypePresets" class="swatch-row" style="margin-top:8px;"></div>
-            <div id="newWishTypeCustomBox" class="custom-hex-box hidden">
-              <span class="hex-dot" id="newWishTypeHexDot" style="background:#059669;"></span>
-              <input type="text" id="newWishTypeCustomHex" class="hex-input" maxlength="7" value="#059669" placeholder="#059669" />
-            </div>
-          </div>
-
-          <div class="card">
-            <div class="card-title">Backup (Exportar / Importar JSON)</div>
-            <p class="item-sub" style="margin-bottom:10px;">
-              Salve o arquivo JSON no OneDrive ou onde preferir para restaurar em outro dispositivo.
-            </p>
-            <div class="grid-2">
-              <button type="button" class="secondary" id="exportBtn">Exportar Backup (.json)</button>
-              <button type="button" class="secondary" id="importTriggerBtn">Importar Backup (.json)</button>
-            </div>
-            <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
           </div>
         </section>
       </div>
     </div>
   </div>
 
-  <!-- Center Peek Modal para Formulários -->
+  <!-- Center Peek Modal para Formulários e Seções de Configurações -->
   <div class="center-peek-backdrop hidden" id="formCenterPeek" role="dialog" aria-modal="true" aria-labelledby="formPeekTitle">
     <div class="center-peek-modal" onclick="event.stopPropagation()">
       <div class="center-peek-header">
@@ -1550,7 +1495,10 @@
           </div>
 
           <div class="preview-pill" id="fixedHoursPreview">Custo mensal: 0h 00min de trabalho</div>
-          <button type="button" class="primary" id="addFixedBtn">Salvar Gasto Fixo</button>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="primary" style="flex:1; min-width:180px;" id="addFixedBtn">Salvar Gasto Fixo</button>
+            <button type="button" class="ghost-btn hidden" id="cancelEditFixedBtn">Cancelar edição</button>
+          </div>
         </div>
 
         <!-- Form Dívidas -->
@@ -1584,15 +1532,9 @@
             </div>
           </div>
 
-          <div class="grid-2">
-            <div>
-              <label for="debtMonthlyPlanAuto">Meta mensal</label>
-              <input type="text" id="debtMonthlyPlanAuto" readonly value="R$ 0,00" />
-            </div>
-            <div>
-              <label for="debtRemainingMonthAuto">Restante a pagar nesse mês</label>
-              <input type="text" id="debtRemainingMonthAuto" readonly value="R$ 0,00" />
-            </div>
+          <div>
+            <label for="debtMonthlyPlanAuto">Meta mensal</label>
+            <input type="text" id="debtMonthlyPlanAuto" readonly value="R$ 0,00" />
           </div>
 
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1672,6 +1614,106 @@
             <button type="button" class="ghost-btn hidden" id="cancelEditWishBtn">Cancelar edição</button>
           </div>
         </div>
+
+        <!-- Config: Salário, jornada e base de cálculo -->
+        <div id="formBoxCfgSalario" class="hidden">
+          <label for="cfgSalary">Salário Mensal (R$)</label>
+          <input type="number" id="cfgSalary" inputmode="decimal" step="0.01" />
+
+          <div class="grid-2">
+            <div>
+              <label for="cfgWeekly">Horas por semana</label>
+              <input type="number" id="cfgWeekly" inputmode="decimal" step="0.5" />
+            </div>
+            <div>
+              <label for="cfgDaily">Horas por dia</label>
+              <input type="number" id="cfgDaily" inputmode="decimal" step="0.5" />
+            </div>
+          </div>
+
+          <label for="cfgMode">Base de cálculo mensal</label>
+          <select id="cfgMode">
+            <option value="real">Horas efetivamente trabalhadas (sem. × 4,333 ≈ 151,67h)</option>
+            <option value="clt">Divisor CLT com DSR (sem. × 5 = 175h)</option>
+          </select>
+
+          <button type="button" class="primary" id="saveCfgBtn">Salvar Jornada e Salário</button>
+        </div>
+
+        <!-- Config: Categoria -->
+        <div id="formBoxCfgCategoria" class="hidden">
+          <p class="item-sub" style="margin-bottom:10px;">Escolha uma cor fixa ou toque em <strong>Custom</strong> para digitar um código HEX.</p>
+          <div class="config-item-list" id="categoriesChips"></div>
+          <div class="grid-2">
+            <input type="text" id="newCatInput" placeholder="Nova categoria..." style="margin-bottom:0;" />
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="newCatColorMode" style="margin-bottom:0; width:130px; flex-shrink:0;">
+                <option value="preset">Cor fixa</option>
+                <option value="custom">Custom HEX</option>
+              </select>
+              <button type="button" class="secondary" id="addCatBtn" style="flex:1; height:44px;">Adicionar</button>
+            </div>
+          </div>
+          <div id="newCatPresets" class="swatch-row" style="margin-top:8px;"></div>
+          <div id="newCatCustomBox" class="custom-hex-box hidden">
+            <span class="hex-dot" id="newCatHexDot" style="background:#2563EB;"></span>
+            <input type="text" id="newCatCustomHex" class="hex-input" maxlength="7" value="#2563EB" placeholder="#2563EB" />
+          </div>
+        </div>
+
+        <!-- Config: Formas de pagamento -->
+        <div id="formBoxCfgPagamento" class="hidden">
+          <p class="item-sub" style="margin-bottom:10px;">Escolha uma cor fixa ou toque em <strong>Custom</strong> para digitar um código HEX.</p>
+          <div class="config-item-list" id="paymentsChips"></div>
+          <div class="grid-2">
+            <input type="text" id="newPayInput" placeholder="Nova forma (ex: Débito)..." style="margin-bottom:0;" />
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="newPayColorMode" style="margin-bottom:0; width:130px; flex-shrink:0;">
+                <option value="preset">Cor fixa</option>
+                <option value="custom">Custom HEX</option>
+              </select>
+              <button type="button" class="secondary" id="addPayBtn" style="flex:1; height:44px;">Adicionar</button>
+            </div>
+          </div>
+          <div id="newPayPresets" class="swatch-row" style="margin-top:8px;"></div>
+          <div id="newPayCustomBox" class="custom-hex-box hidden">
+            <span class="hex-dot" id="newPayHexDot" style="background:#0284C7;"></span>
+            <input type="text" id="newPayCustomHex" class="hex-input" maxlength="7" value="#0284C7" placeholder="#0284C7" />
+          </div>
+        </div>
+
+        <!-- Config: Tipos de "Quero Comprar" -->
+        <div id="formBoxCfgTiposComprar" class="hidden">
+          <p class="item-sub" style="margin-bottom:10px;">Adicione, edite, remova ou escolha cores fixas / <strong>Custom HEX</strong> para os tipos.</p>
+          <div class="config-item-list" id="wishTypesChips"></div>
+          <div class="grid-2">
+            <input type="text" id="newWishTypeInput" placeholder="Novo tipo..." style="margin-bottom:0;" />
+            <div style="display:flex; gap:8px; align-items:center;">
+              <select id="newWishTypeColorMode" style="margin-bottom:0; width:130px; flex-shrink:0;">
+                <option value="preset">Cor fixa</option>
+                <option value="custom">Custom HEX</option>
+              </select>
+              <button type="button" class="secondary" id="addWishTypeBtn" style="flex:1; height:44px;">Adicionar</button>
+            </div>
+          </div>
+          <div id="newWishTypePresets" class="swatch-row" style="margin-top:8px;"></div>
+          <div id="newWishTypeCustomBox" class="custom-hex-box hidden">
+            <span class="hex-dot" id="newWishTypeHexDot" style="background:#059669;"></span>
+            <input type="text" id="newWishTypeCustomHex" class="hex-input" maxlength="7" value="#059669" placeholder="#059669" />
+          </div>
+        </div>
+
+        <!-- Config: Backup -->
+        <div id="formBoxCfgBackup" class="hidden">
+          <p class="item-sub" style="margin-bottom:12px;">
+            Salve o arquivo JSON no OneDrive ou onde preferir para restaurar em outro dispositivo.
+          </p>
+          <div class="grid-2">
+            <button type="button" class="secondary" id="exportBtn">Exportar Backup (.json)</button>
+            <button type="button" class="secondary" id="importTriggerBtn">Importar Backup (.json)</button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="hidden" />
+        </div>
       </div>
     </div>
   </div>
@@ -1709,8 +1751,40 @@
       fixos: 'Adicionar Novo Gasto Fixo',
       dividas: 'Adicionar Nova Dívida',
       poupanca: 'Adicionar Nova Meta de Poupança',
-      comprar: 'Adicionar Novo Item'
+      comprar: 'Adicionar Novo Item',
+      salario: 'Salário, jornada e base de cálculo',
+      categoria: 'Categoria',
+      pagamento: 'Formas de pagamento',
+      tipos_comprar: 'Tipos de "Quero Comprar"',
+      backup: 'Backup'
     };
+
+    const ALL_PEEK_BOX_IDS = [
+      'formBoxGastos',
+      'formBoxFixos',
+      'formBoxDividas',
+      'formBoxPoupanca',
+      'formBoxComprar',
+      'formBoxCfgSalario',
+      'formBoxCfgCategoria',
+      'formBoxCfgPagamento',
+      'formBoxCfgTiposComprar',
+      'formBoxCfgBackup'
+    ];
+
+    const SORT_MODES = [
+      { key: 'date_asc', label: 'Data ↑' },
+      { key: 'date_desc', label: 'Data ↓' },
+      { key: 'val_desc', label: 'Maior valor' },
+      { key: 'val_asc', label: 'Menor valor' }
+    ];
+
+    const FIXED_SORT_MODES = [
+      { key: 'manual', label: 'Manual' },
+      { key: 'day_asc', label: 'Dia ↑' },
+      { key: 'val_desc', label: 'Maior valor' },
+      { key: 'val_asc', label: 'Menor valor' }
+    ];
 
     const defaultState = {
       config: {
@@ -1718,6 +1792,11 @@
         weeklyHours: 35,
         dailyHours: 7,
         mode: 'real'
+      },
+      sortPreferences: {
+        exp: 'date_asc',
+        c6: 'date_asc',
+        fixed: 'manual'
       },
       categories: ['Alimentação', 'Moradia', 'Transporte', 'Lazer', 'Saúde', 'Outros'],
       payments: ['Cartão C6', 'Pix', 'Dinheiro'],
@@ -1784,6 +1863,7 @@
           ...cloneDefaultState(),
           ...parsed,
           config: { ...defaultState.config, ...(parsed.config || {}) },
+          sortPreferences: { ...defaultState.sortPreferences, ...(parsed.sortPreferences || {}) },
           categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : [...defaultState.categories],
           payments: Array.isArray(parsed.payments) && parsed.payments.length ? parsed.payments : [...defaultState.payments],
           wishTypes: Array.isArray(parsed.wishTypes) && parsed.wishTypes.length ? parsed.wishTypes : [...defaultState.wishTypes],
@@ -1803,11 +1883,12 @@
     const customExpanded = { cat: {}, pay: {}, wishType: {} };
 
     let editingExpenseId = null;
+    let editingFixedId = null;
     let editingDebtId = null;
     let editingGoalId = null;
     let editingWishId = null;
 
-    let activeDetailPeek = null; // { kind: 'debt' | 'goal', id: string }
+    let activeDetailPeek = null;
     let activeFormPeekKey = null;
 
     let selectedExpCycle = null;
@@ -1820,51 +1901,72 @@
     let fixedFilterOpen = false;
     let fixedStatusFilter = 'all';
 
-    const SORT_MODES = [
-      { key: 'date_asc', label: 'Data ↑' },
-      { key: 'date_desc', label: 'Data ↓' },
-      { key: 'val_desc', label: 'Maior valor' },
-      { key: 'val_asc', label: 'Menor valor' }
-    ];
-    let expSortIdx = 0;
-    let c6SortIdx = 0;
+    function getSortIndexFromPrefs(prefKey, modesList) {
+      const savedKey = state.sortPreferences?.[prefKey];
+      const idx = modesList.findIndex((m) => m.key === savedKey);
+      return idx >= 0 ? idx : 0;
+    }
 
-    const FIXED_SORT_MODES = [
-      { key: 'manual', label: 'Manual' },
-      { key: 'day_asc', label: 'Dia ↑' },
-      { key: 'val_desc', label: 'Maior valor' },
-      { key: 'val_asc', label: 'Menor valor' }
-    ];
-    let fixedSortIdx = 0;
+    function setSortPreference(prefKey, modeKey) {
+      state.sortPreferences = {
+        ...defaultState.sortPreferences,
+        ...(state.sortPreferences || {}),
+        [prefKey]: modeKey
+      };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    let expSortIdx = getSortIndexFromPrefs('exp', SORT_MODES);
+    let c6SortIdx = getSortIndexFromPrefs('c6', SORT_MODES);
+    let fixedSortIdx = getSortIndexFromPrefs('fixed', FIXED_SORT_MODES);
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      expSortIdx = getSortIndexFromPrefs('exp', SORT_MODES);
+      c6SortIdx = getSortIndexFromPrefs('c6', SORT_MODES);
+      fixedSortIdx = getSortIndexFromPrefs('fixed', FIXED_SORT_MODES);
       renderAll();
       if (activeDetailPeek) {
         renderDetailCenterPeek();
       }
     }
 
+    function showPeekBox(key) {
+      activeFormPeekKey = key;
+      const boxMap = {
+        gastos: 'formBoxGastos',
+        fixos: 'formBoxFixos',
+        dividas: 'formBoxDividas',
+        poupanca: 'formBoxPoupanca',
+        comprar: 'formBoxComprar',
+        salario: 'formBoxCfgSalario',
+        categoria: 'formBoxCfgCategoria',
+        pagamento: 'formBoxCfgPagamento',
+        tipos_comprar: 'formBoxCfgTiposComprar',
+        backup: 'formBoxCfgBackup'
+      };
+      const targetId = boxMap[key];
+      ALL_PEEK_BOX_IDS.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', id !== targetId);
+      });
+      document.getElementById('formPeekTitle').textContent = FORM_PEEK_TITLES[key] || 'Detalhes';
+      document.getElementById('formCenterPeek').classList.remove('hidden');
+    }
+
     // Center Peek de Formulários
     window.openFormCenterPeek = function(formKey) {
-      activeFormPeekKey = formKey;
-      ['gastos', 'fixos', 'dividas', 'poupanca', 'comprar'].forEach((k) => {
-        const mapId = {
-          gastos: 'formBoxGastos',
-          fixos: 'formBoxFixos',
-          dividas: 'formBoxDividas',
-          poupanca: 'formBoxPoupanca',
-          comprar: 'formBoxComprar'
-        }[k];
-        const box = document.getElementById(mapId);
-        if (box) box.classList.toggle('hidden', k !== formKey);
-      });
-      document.getElementById('formPeekTitle').textContent = FORM_PEEK_TITLES[formKey] || 'Novo Item';
-      document.getElementById('formCenterPeek').classList.remove('hidden');
+      showPeekBox(formKey);
       if (formKey === 'gastos') syncInstallmentFieldLayout();
       if (formKey === 'dividas') syncDebtFormCalculators();
       if (formKey === 'poupanca') syncGoalMonthlyPreview();
       updatePreviews();
+    };
+
+    // Center Peek de Seções de Configurações
+    window.openSettingsSectionPeek = function(sectionKey) {
+      syncSettingsUI();
+      showPeekBox(sectionKey);
     };
 
     function closeFormCenterPeek() {
@@ -2316,12 +2418,14 @@
 
     document.getElementById('expSortBtn').addEventListener('click', () => {
       expSortIdx = (expSortIdx + 1) % SORT_MODES.length;
+      setSortPreference('exp', SORT_MODES[expSortIdx].key);
       document.getElementById('expSortLabel').textContent = `Ordenar: ${SORT_MODES[expSortIdx].label}`;
       renderExpenses();
     });
 
     document.getElementById('fixedSortBtn').addEventListener('click', () => {
       fixedSortIdx = (fixedSortIdx + 1) % FIXED_SORT_MODES.length;
+      setSortPreference('fixed', FIXED_SORT_MODES[fixedSortIdx].key);
       document.getElementById('fixedSortLabel').textContent = `Ordenar: ${FIXED_SORT_MODES[fixedSortIdx].label}`;
       renderFixed();
     });
@@ -2333,6 +2437,7 @@
 
     document.getElementById('c6SortBtn').addEventListener('click', () => {
       c6SortIdx = (c6SortIdx + 1) % SORT_MODES.length;
+      setSortPreference('c6', SORT_MODES[c6SortIdx].key);
       document.getElementById('c6SortLabel').textContent = `Ordenar: ${SORT_MODES[c6SortIdx].label}`;
       renderC6();
     });
@@ -2405,6 +2510,24 @@
       return Boolean(fixedItem && fixedItem.paidCurrentMonth && fixedItem.paidMonthKey === currMonth);
     }
 
+    function resetFixedForm() {
+      editingFixedId = null;
+      document.getElementById('addFixedBtn').textContent = 'Salvar Gasto Fixo';
+      document.getElementById('cancelEditFixedBtn').classList.add('hidden');
+      document.getElementById('fixedDay').value = '10';
+      document.getElementById('fixedValue').value = '';
+      document.getElementById('fixedDesc').value = '';
+      if (state.categories.length) {
+        document.getElementById('fixedCategory').value = state.categories[0];
+      }
+      updatePreviews();
+    }
+
+    document.getElementById('cancelEditFixedBtn').addEventListener('click', () => {
+      resetFixedForm();
+      closeFormCenterPeek();
+    });
+
     document.getElementById('addFixedBtn').addEventListener('click', () => {
       const day = Math.min(31, Math.max(1, parseInt(document.getElementById('fixedDay').value, 10) || 1));
       const value = parseFloat(document.getElementById('fixedValue').value);
@@ -2412,23 +2535,55 @@
       const category = document.getElementById('fixedCategory').value;
       if (!value || value <= 0) return;
 
-      state.fixedExpenses.push({
-        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-        day,
-        value,
-        desc: desc || category,
-        category,
-        paidCurrentMonth: false,
-        paidMonthKey: getCurrentMonthKey(),
-        paidDate: getTodayISO()
-      });
+      if (editingFixedId) {
+        state.fixedExpenses = state.fixedExpenses.map((item) => {
+          if (item.id !== editingFixedId) return item;
+          return {
+            ...item,
+            day,
+            value,
+            desc: desc || category,
+            category
+          };
+        });
+      } else {
+        state.fixedExpenses.push({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          day,
+          value,
+          desc: desc || category,
+          category,
+          paidCurrentMonth: false,
+          paidMonthKey: getCurrentMonthKey(),
+          paidDate: getTodayISO()
+        });
+      }
 
-      document.getElementById('fixedDesc').value = '';
-      document.getElementById('fixedValue').value = '';
+      resetFixedForm();
       closeFormCenterPeek();
       saveState();
       updatePreviews();
     });
+
+    window.startEditFixed = function(id) {
+      const item = state.fixedExpenses.find((f) => f.id === id);
+      if (!item) return;
+      editingFixedId = id;
+      setActiveTab('fixos');
+      openFormCenterPeek('fixos');
+      document.getElementById('formPeekTitle').textContent = 'Editar Gasto Fixo';
+      document.getElementById('addFixedBtn').textContent = 'Salvar Alterações';
+      document.getElementById('cancelEditFixedBtn').classList.remove('hidden');
+
+      document.getElementById('fixedDay').value = item.day || 10;
+      document.getElementById('fixedValue').value = item.value;
+      document.getElementById('fixedDesc').value = item.desc;
+      if (state.categories.includes(item.category)) {
+        document.getElementById('fixedCategory').value = item.category;
+      }
+
+      updatePreviews();
+    };
 
     window.toggleFixedPaid = function(id, checked) {
       const currMonth = getCurrentMonthKey();
@@ -2461,6 +2616,7 @@
       if (fromIndex === toIndex) return;
       if (fromIndex < 0 || toIndex < 0 || fromIndex >= state.fixedExpenses.length || toIndex >= state.fixedExpenses.length) return;
       fixedSortIdx = 0;
+      setSortPreference('fixed', 'manual');
       const list = state.fixedExpenses.slice();
       const [moved] = list.splice(fromIndex, 1);
       list.splice(toIndex, 0, moved);
@@ -2602,7 +2758,10 @@
               <div class="item-right">
                 <div class="val-main">${fmtBRL(f.value)}</div>
                 <div class="hours-tag">${fmtHours(hoursFromAmount(f.value))}</div>
-                <button type="button" class="danger-btn" style="margin-top:4px;" onclick="deleteItem('fixedExpenses', '${f.id}')">Remover</button>
+                <div class="row-actions">
+                  <button type="button" class="edit-btn" onclick="startEditFixed('${f.id}')">Editar</button>
+                  <button type="button" class="danger-btn" onclick="deleteItem('fixedExpenses', '${f.id}')">Remover</button>
+                </div>
               </div>
             </div>
             <div class="paid-check-row">
@@ -3000,7 +3159,6 @@
       }
     }
 
-    // Garante array de linhas editáveis: { id, date, desc, monthlyTarget, paidAmount }
     function ensureCustomTableRows(kind, item) {
       const fallbackTarget = Number(getDefaultMonthlyTargetForItem(kind, item).toFixed(2));
       if (Array.isArray(item.tableRows)) {
@@ -3012,7 +3170,6 @@
           paidAmount: Number(r.paidAmount) || 0
         }));
       }
-      // Linha inicial em branco pronta para o usuário preencher e editar
       return [{
         id: `row_0_${Math.random().toString(36).slice(2, 6)}`,
         date: getTodayISO(),
@@ -3026,13 +3183,6 @@
       return (rows || []).reduce((acc, r) => acc + (Number(r.paidAmount) || 0), 0);
     }
 
-    function sumPaidInCurrentMonthFromRows(rows) {
-      const currMonth = getCurrentMonthKey();
-      return (rows || [])
-        .filter((r) => r.date && getMonthKeyISO(r.date) === currMonth)
-        .reduce((acc, r) => acc + (Number(r.paidAmount) || 0), 0);
-    }
-
     function getDebtMetrics(debt) {
       const total = Math.max(0, Number(debt.total) || 0);
       const rows = ensureCustomTableRows('debt', debt);
@@ -3042,9 +3192,7 @@
         ? countMonthsBetween(debt.startDate, debt.endDate)
         : (debt.endDate ? countMonthsBetween(getTodayISO(), debt.endDate) : 1);
       const monthlyPlan = total > 0 ? total / termMonths : 0;
-      const paidCurrMonth = sumPaidInCurrentMonthFromRows(rows);
-      const remainingThisMonth = monthlyPlan - paidCurrMonth;
-      return { total, paid, remainingTotal, monthlyPlan, remainingThisMonth, rows };
+      return { total, paid, remainingTotal, monthlyPlan, rows };
     }
 
     function getGoalMetrics(goal) {
@@ -3054,26 +3202,17 @@
       const remainingTotal = Math.max(0, total - paid);
       const monthsLeft = countMonthsUntilDeadline(goal.deadline);
       const monthlyPlan = remainingTotal > 0 ? remainingTotal / monthsLeft : 0;
-      const paidCurrMonth = sumPaidInCurrentMonthFromRows(rows);
-      const remainingThisMonth = monthlyPlan - paidCurrMonth;
-      return { total, paid, remainingTotal, monthlyPlan, remainingThisMonth, rows };
+      return { total, paid, remainingTotal, monthlyPlan, rows };
     }
 
     function syncDebtFormCalculators() {
       const totalVal = parseFloat(document.getElementById('debtTotal').value) || 0;
-      const paidVal = parseFloat(document.getElementById('debtPaid').value) || 0;
       const startDate = document.getElementById('debtStartDate').value || getTodayISO();
       const endDate = document.getElementById('debtEndDate').value || getDefaultEndDateISO(startDate);
       const termMonths = countMonthsBetween(startDate, endDate);
       const monthlyPlan = totalVal > 0 ? totalVal / termMonths : 0;
-      const remMonth = monthlyPlan - paidVal;
 
       document.getElementById('debtMonthlyPlanAuto').value = `${fmtBRL(monthlyPlan)} (${fmtHours(hoursFromAmount(monthlyPlan))})`;
-      const remMonthEl = document.getElementById('debtRemainingMonthAuto');
-      remMonthEl.value = remMonth <= 0
-        ? `Meta do mês atingida (${fmtBRL(0)})`
-        : `${fmtBRL(remMonth)} (${fmtHours(hoursFromAmount(remMonth))})`;
-      remMonthEl.style.color = remMonth <= 0 ? 'var(--success)' : 'var(--danger)';
     }
 
     ['debtDesc', 'debtStartDate', 'debtEndDate', 'debtTotal', 'debtInterest', 'debtPaid'].forEach((id) => {
@@ -3485,15 +3624,14 @@
     }
 
     window.addPeekTableRow = function(kind, id) {
-      mutateTargetItem(kind, id, (rows, item) => {
-        const fallbackTarget = Number(getDefaultMonthlyTargetForItem(kind, item).toFixed(2));
+      mutateTargetItem(kind, id, (rows) => {
         return [
           ...rows,
           {
             id: `row_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`,
             date: getTodayISO(),
             desc: '',
-            monthlyTarget: fallbackTarget,
+            monthlyTarget: 0,
             paidAmount: 0
           }
         ];
@@ -3567,10 +3705,6 @@
         headerTitle = 'Detalhes da Poupança';
       }
 
-      const monthStatusHtml = metrics.remainingThisMonth <= 0
-        ? `<strong class="text-green">Meta do mês atingida (${fmtBRL(0)})</strong>`
-        : `<strong class="text-red">${fmtBrlHoursPair(metrics.remainingThisMonth)}</strong>`;
-
       document.getElementById('detailPeekHeaderTitle').textContent = headerTitle;
       body.innerHTML = `
         <div class="peek-info-box">
@@ -3579,7 +3713,6 @@
           <div><strong>Valor Total:</strong> ${fmtBrlHoursPair(metrics.total)}</div>
           <div><strong>Valor Pago:</strong> ${fmtBRL(metrics.paid)}</div>
           <div><strong>Valor Restante:</strong> ${fmtBrlHoursPair(metrics.remainingTotal)}</div>
-          <div><strong>Restante a pagar nesse mês:</strong> ${monthStatusHtml}</div>
         </div>
 
         <div class="db-table-wrap">
@@ -3987,6 +4120,7 @@
         dailyHours: parseFloat(document.getElementById('cfgDaily').value) || 7,
         mode: document.getElementById('cfgMode').value
       };
+      closeFormCenterPeek();
       saveState();
       updatePreviews();
       syncGoalMonthlyPreview();
@@ -4046,6 +4180,7 @@
     window.deleteItem = function(collection, id) {
       if (!confirm('Tem certeza que deseja remover este item?')) return;
       if (collection === 'expenses' && editingExpenseId === id) resetExpenseForm();
+      if (collection === 'fixedExpenses' && editingFixedId === id) resetFixedForm();
       if (collection === 'debts' && editingDebtId === id) resetDebtForm();
       if (collection === 'goals' && editingGoalId === id) resetGoalForm();
       if (collection === 'wishlist' && editingWishId === id) resetWishForm();
@@ -4073,7 +4208,11 @@
       reader.onload = () => {
         try {
           const imported = JSON.parse(reader.result);
-          state = { ...cloneDefaultState(), ...imported };
+          state = {
+            ...cloneDefaultState(),
+            ...imported,
+            sortPreferences: { ...defaultState.sortPreferences, ...(imported.sortPreferences || {}) }
+          };
           saveState();
           updatePreviews();
           syncGoalMonthlyPreview();
