@@ -1,29 +1,24 @@
 {
-  "name": "Controle Financeiro",
-  "short_name": "Controle Financeiro",
-  "start_url": "./",
+  "name": "Controle em Horas de Trabalho",
+  "short_name": "Controle Horas",
+  "description": "Controle financeiro pessoal convertido em horas de trabalho.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#0f172a",
+  "theme_color": "#ffffff",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "icone-app.webp",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/webp",
+      "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "icone-app.webp",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "./icon-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "maskable"
+      "type": "image/webp",
+      "purpose": "any maskable"
     }
   ]
 }
