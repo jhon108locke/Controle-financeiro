@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#ffffff" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="icon" type="image/jpeg" href="icone-app.jpg" />
+  <link rel="apple-touch-icon" href="icone-app.jpg" />
   <title>Controle em Horas de Trabalho</title>
   <style>
     :root {
@@ -66,10 +68,19 @@
     .sidebar-brand {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       padding: 4px 6px;
       white-space: nowrap;
+    }
+
+    .app-icon-img {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--card-2);
     }
 
     .sidebar-brand-title {
@@ -1091,6 +1102,7 @@
   <div class="app-shell sidebar-collapsed" id="appShell">
     <aside class="sidebar" id="sidebar">
       <div class="sidebar-brand">
+        <img src="icone-app.jpg" alt="Ícone do app" class="app-icon-img" />
         <span class="sidebar-brand-title">Menu</span>
       </div>
       <nav class="tabs" id="tabBar">
@@ -2064,11 +2076,6 @@
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const dd = String(now.getDate()).padStart(2, '0');
       return `${yyyy}-${mm}-${dd}`;
-    }
-
-    function getMonthKeyISO(dateStr) {
-      const d = parseLocalDate(dateStr);
-      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
     }
 
     function getCurrentMonthKey() {
